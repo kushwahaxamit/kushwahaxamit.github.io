@@ -5,13 +5,11 @@ const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').mat
 const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 /* ------------------------------
-   1. Racing preloader
+/* ------------------------------
+   1. Black-screen car preloader (only while loading)
 ------------------------------ */
 (function () {
   const preloader = document.getElementById('preloader');
-  const bar = document.getElementById('loader-bar');
-  const percent = document.getElementById('loader-percent');
-  const skip = document.getElementById('loader-skip');
   if (!preloader) {
     document.body.classList.remove('is-loading');
     document.body.classList.add('is-loaded');
@@ -19,69 +17,136 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
   }
 
   let finished = false;
-  let progress = 0;
-  let boost = false;
-
-  function setProgress(value) {
-    progress = Math.min(100, Math.round(value));
-    if (bar) bar.style.width = progress + '%';
-    if (percent) percent.textContent = String(progress);
-  }
+  let pageLoaded = document.readyState === 'complete';
+  window.addEventListener('load', () => { pageLoaded = true; });
 
   function finish() {
     if (finished) return;
     finished = true;
-    setProgress(100);
+    document.body.classList.remove('is-loading');
+    document.body.classList.add('is-loaded');
 
     if (prefersReduced) {
       preloader.classList.add('is-done');
       preloader.remove();
-      document.body.classList.remove('is-loading');
-      document.body.classList.add('is-loaded');
       return;
     }
-
-    // 1) car accelerates off screen, 2) halves slide up/down, 3) reveal site
+    // Car zooms away, black halves slide up/down and vanish immediately
     preloader.classList.add('is-launching');
-    setTimeout(() => {
-      preloader.classList.add('is-splitting');
-      document.body.classList.remove('is-loading');
-      document.body.classList.add('is-loaded');
-    }, 520);
+    setTimeout(() => preloader.classList.add('is-splitting'), 220);
     setTimeout(() => {
       preloader.classList.add('is-done');
-      setTimeout(() => preloader.remove(), 1200);
-    }, 660);
+      preloader.remove();
+    }, 720);
   }
 
-  // Smooth simulated speed-up progress; also waits for window load
-  let pageLoaded = document.readyState === 'complete';
-  window.addEventListener('load', () => { pageLoaded = true; });
-
   const started = performance.now();
-  const minDuration = prefersReduced ? 100 : 1350;
+  const minShow = prefersReduced ? 0 : 650;
   function tick(now) {
     if (finished) return;
-    const elapsed = now - started;
-    const base = Math.min(92, (elapsed / minDuration) * 92);
-    const hold = pageLoaded ? 8 : 0;
-    const target = Math.min(99, base + hold);
-    const next = Math.max(progress, progress + (target - progress) * 0.14 + (boost ? 14 : 1.5));
-    setProgress(next);
-    if (elapsed >= minDuration && pageLoaded) {
-      setProgress(Math.max(progress, 96));
-      setTimeout(finish, 160);
-      return;
-    }
+    if (pageLoaded && now - started >= minShow) { finish(); return; }
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
+  setTimeout(finish, 1600);
+})();
 
-  // Hard safety net so the page is never stuck behind the loader
-  setTimeout(finish, 3800);
-  if (skip) {
-    skip.addEventListener('click', () => { boost = true; finish(); });
+/* ------------------------------
+   1b. Cute cursor-following mascot
+------------------------------ */
+(function () {
+  const mascot = document.getElementById('mascot');
+  const bubble = document.getElementById('mascot-bubble');
+  if (!mascot || prefersReduced) return;
+
+  const IDLE_MS = 2800;
+  let x = window.innerWidth - 110;
+  let y = window.innerHeight - 110;
+  let tx = x, ty = y;
+  let lastMove = performance.now();
+  let sleeping = false;
+  let jumpTimer = null;
+  let bubbleTimer = null;
+  let pointerX = x, pointerY = y;
+
+  const greetings = ['Hi!', 'Hello! ✦', 'Namaste!', 'Let’s play!', 'I’m awake!', 'Hey there!'];
+
+  function place() {
+    mascot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   }
+  place();
+
+  function say(text, ms) {
+    if (!bubble) return;
+    bubble.textContent = text;
+    bubble.classList.add('is-shown');
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => bubble.classList.remove('is-shown'), ms || 1300);
+  }
+
+  function jump() {
+    mascot.classList.remove('is-jumping');
+    void mascot.offsetWidth;
+    mascot.classList.add('is-jumping');
+    clearTimeout(jumpTimer);
+    jumpTimer = setTimeout(() => mascot.classList.remove('is-jumping'), 500);
+  }
+
+  function wake(e, isMascotClick) {
+    pointerX = e && typeof e.clientX === 'number' ? e.clientX : tx + 40;
+    pointerY = e && typeof e.clientY === 'number' ? e.clientY : ty + 40;
+    const wasSleeping = sleeping;
+    if (sleeping) {
+      sleeping = false;
+      mascot.classList.remove('is-sleeping');
+    }
+    lastMove = performance.now();
+    // Follow near the cursor with a small offset so the cursor stays visible
+    tx = Math.max(4, Math.min(window.innerWidth - 68, pointerX + 36));
+    ty = Math.max(4, Math.min(window.innerHeight - 68, pointerY + 26));
+    if (wasSleeping || isMascotClick) {
+      jump();
+      say(isMascotClick ? greetings[Math.floor(Math.random() * greetings.length)] : 'I’m here!', 1200);
+    }
+  }
+
+  // Track cursor eyes & follow movement
+  ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'scroll'].forEach((evt) => {
+    window.addEventListener(evt, (e) => {
+      if (document.getElementById('preloader')) return;
+      wake(e, false);
+    }, { passive: true });
+  });
+
+  // Clicking the mascot directly
+  const body = mascot.querySelector('.mascot-bob');
+  if (body) {
+    body.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      wake(e, true);
+    });
+  }
+
+  // Idle loop: sleep when still, smoothly chase cursor when awake
+  function loop(now) {
+    if (document.getElementById('preloader')) { requestAnimationFrame(loop); return; }
+    if (!sleeping && now - lastMove > IDLE_MS) {
+      sleeping = true;
+      mascot.classList.add('is-sleeping');
+    }
+    if (!sleeping) {
+      x += (tx - x) * 0.11;
+      y += (ty - y) * 0.11;
+      place();
+      // Pupils glance toward the pointer
+      const pupils = mascot.querySelectorAll('.mascot-pupil');
+      const dx = Math.max(-2.2, Math.min(2.2, (pointerX - (x + 33)) * 0.03));
+      const dy = Math.max(-2, Math.min(2, (pointerY - (y + 33)) * 0.03));
+      pupils.forEach((p) => { p.style.transform = `translate(${dx}px, ${dy}px)`; });
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
 })();
 
 /* ------------------------------

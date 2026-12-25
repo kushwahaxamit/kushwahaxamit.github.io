@@ -28,26 +28,7 @@
     <div class="preloader-half preloader-half--bottom"></div>
 
     <div class="preloader-scene" id="preloader-scene">
-      <div class="scene-grid" aria-hidden="true"></div>
-      <div class="scene-glow scene-glow--a" aria-hidden="true"></div>
-      <div class="scene-glow scene-glow--b" aria-hidden="true"></div>
-      <div class="speed-lines" aria-hidden="true">
-        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-      </div>
-      <div class="scene-road" aria-hidden="true">
-        <div class="road-edge road-edge--top"></div>
-        <div class="road-dashes"></div>
-        <div class="road-edge road-edge--bottom"></div>
-      </div>
-
-      <div class="scene-brand">
-        <p class="scene-kicker"><span class="scene-kicker-dot"></span> STARTING ENGINES</p>
-        <h2 class="scene-title" data-text="AMIT KUSHAHA">AMIT KUSHAHA</h2>
-        <p class="scene-sub">writer &nbsp;·&nbsp; builder &nbsp;·&nbsp; gamer</p>
-      </div>
-
       <div class="car-stage" aria-hidden="true">
-        <div class="car-shadow"></div>
         <div class="car-rig" id="car-rig">
           <div class="car-neon-halo"></div>
           <div class="car-flames"><span></span><span></span><span></span></div>
@@ -114,15 +95,6 @@
           </svg>
         </div>
       </div>
-
-      <div class="scene-loader">
-        <div class="scene-bar"><span class="scene-bar-fill" id="loader-bar"></span></div>
-        <div class="scene-meta">
-          <span>LOADING EXPERIENCE</span>
-          <span class="scene-percent"><span id="loader-percent">0</span>%</span>
-        </div>
-        <button class="scene-skip" id="loader-skip" type="button">Skip intro &rarr;</button>
-      </div>
     </div>
   </div>
 
@@ -130,6 +102,54 @@
   <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
   <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
   <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+
+  <!-- Cute cursor-following mascot -->
+  <div class="mascot" id="mascot" aria-hidden="true">
+    <div class="mascot-bob">
+      <div class="mascot-zzz"><span>z</span><span>z</span><span>Z</span></div>
+      <div class="mascot-bubble" id="mascot-bubble">Hi!</div>
+      <svg class="mascot-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="mascotBody" x1="20" y1="12" x2="80" y2="90" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#D9F5E4"/>
+            <stop offset="0.55" stop-color="#9CD9BB"/>
+            <stop offset="1" stop-color="#5BAE8D"/>
+          </linearGradient>
+          <linearGradient id="mascotBelly" x1="50" y1="55" x2="50" y2="92" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#F4FFF7"/>
+            <stop offset="1" stop-color="#D6EFE0"/>
+          </linearGradient>
+        </defs>
+        <!-- antenna -->
+        <path d="M50 18 C50 10 58 7 62 10" stroke="#2F5D50" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="63" cy="10" r="4.5" fill="#C8FF4D" stroke="#2F5D50" stroke-width="1.5"/>
+        <!-- little feet -->
+        <ellipse class="mascot-foot mascot-foot--l" cx="36" cy="90" rx="9" ry="5" fill="#2F5D50"/>
+        <ellipse class="mascot-foot mascot-foot--r" cx="64" cy="90" rx="9" ry="5" fill="#2F5D50"/>
+        <!-- body -->
+        <path d="M50 17 C74 17 88 34 88 57 C88 77 74 90 50 90 C26 90 12 77 12 57 C12 34 26 17 50 17 Z" fill="url(#mascotBody)" stroke="#2F5D50" stroke-width="2.5"/>
+        <!-- belly -->
+        <ellipse cx="50" cy="72" rx="23" ry="15" fill="url(#mascotBelly)" opacity="0.85"/>
+        <!-- cheeks -->
+        <ellipse cx="31" cy="59" rx="6" ry="3.6" fill="#FF8B9A" opacity="0.65"/>
+        <ellipse cx="69" cy="59" rx="6" ry="3.6" fill="#FF8B9A" opacity="0.65"/>
+        <!-- awake eyes -->
+        <g class="mascot-eyes-awake">
+          <ellipse cx="39" cy="50" rx="5.5" ry="6.5" fill="#173029"/>
+          <ellipse cx="61" cy="50" rx="5.5" ry="6.5" fill="#173029"/>
+          <circle class="mascot-pupil" cx="40.5" cy="48.5" r="2" fill="#FFFFFF"/>
+          <circle class="mascot-pupil" cx="62.5" cy="48.5" r="2" fill="#FFFFFF"/>
+        </g>
+        <!-- sleepy eyes -->
+        <g class="mascot-eyes-sleep">
+          <path d="M33 50 Q39 55 45 50" stroke="#173029" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M55 50 Q61 55 67 50" stroke="#173029" stroke-width="2.6" stroke-linecap="round"/>
+        </g>
+        <!-- smile -->
+        <path class="mascot-mouth" d="M45 63 Q50 68 55 63" stroke="#173029" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
 
   <header class="site-header" id="site-header">
     <nav class="nav container">
