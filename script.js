@@ -266,3 +266,31 @@ if (portrait && canHover && !prefersReduced) {
 
   startBtn.addEventListener('click', startGame);
 })();
+
+// ------------------------------
+// Contact form feedback
+// ------------------------------
+(function () {
+  const form = document.getElementById('contact-form');
+  const submitBtn = document.getElementById('form-submit');
+  const notice = document.getElementById('form-notice');
+  if (!form || !notice) return;
+
+  function showNotice(message) {
+    notice.textContent = message;
+    notice.hidden = false;
+    notice.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'center' });
+  }
+
+  // FormSubmit redirects back here after a successful submission
+  if (window.location.hash === '#contact-sent') {
+    showNotice('Thanks for reaching out! Your message has been sent — I’ll get back to you soon.');
+    if (history.replaceState) {
+      history.replaceState(null, '', window.location.pathname + window.location.search + '#contact');
+    }
+  }
+
+  form.addEventListener('submit', () => {
+    if (submitBtn) submitBtn.classList.add('is-sending');
+  });
+})();
