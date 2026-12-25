@@ -2,19 +2,136 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Amit Kushwaha — Writer, Builder & Pharmacy Student. Exploring the space between science, code, and storytelling.">
-  <title>Amit Kushwaha — Writer, Builder & Pharmacy Student</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0E12">
+  <meta name="description" content="Amit Kushwaha — Writer, Builder, Pharmacy Student & Professional Gamer. Exploring the space between science, code, and storytelling.">
+  <title>Amit Kushwaha — Writer, Builder, Pharmacy Student &amp; Gamer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script>
+    // Apply saved theme before paint to avoid flash
+    try {
+      var savedTheme = localStorage.getItem('amit_theme');
+      if (savedTheme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    } catch (e) {}
+  </script>
 </head>
-<body>
+<body class="is-loading">
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="site-header">
+  <!-- ================= FULL-SCREEN RACING PRELOADER ================= -->
+  <div class="preloader" id="preloader" role="status" aria-label="Loading website">
+    <div class="preloader-half preloader-half--top"></div>
+    <div class="preloader-half preloader-half--bottom"></div>
+
+    <div class="preloader-scene" id="preloader-scene">
+      <div class="scene-grid" aria-hidden="true"></div>
+      <div class="scene-glow scene-glow--a" aria-hidden="true"></div>
+      <div class="scene-glow scene-glow--b" aria-hidden="true"></div>
+      <div class="speed-lines" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+      <div class="scene-road" aria-hidden="true">
+        <div class="road-edge road-edge--top"></div>
+        <div class="road-dashes"></div>
+        <div class="road-edge road-edge--bottom"></div>
+      </div>
+
+      <div class="scene-brand">
+        <p class="scene-kicker"><span class="scene-kicker-dot"></span> STARTING ENGINES</p>
+        <h2 class="scene-title" data-text="AMIT KUSHAHA">AMIT KUSHAHA</h2>
+        <p class="scene-sub">writer &nbsp;·&nbsp; builder &nbsp;·&nbsp; gamer</p>
+      </div>
+
+      <div class="car-stage" aria-hidden="true">
+        <div class="car-shadow"></div>
+        <div class="car-rig" id="car-rig">
+          <div class="car-neon-halo"></div>
+          <div class="car-flames"><span></span><span></span><span></span></div>
+          <svg class="car-svg" viewBox="0 0 420 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bodyGrad" x1="20" y1="60" x2="390" y2="130" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#E8F4EE"/>
+                <stop offset="0.45" stop-color="#9CB8AC"/>
+                <stop offset="1" stop-color="#2F5D50"/>
+              </linearGradient>
+              <linearGradient id="limeGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop stop-color="#C8FF4D"/>
+                <stop offset="1" stop-color="#35E0FF"/>
+              </linearGradient>
+              <linearGradient id="glassGrad" x1="140" y1="45" x2="280" y2="95" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#16242A"/>
+                <stop offset="1" stop-color="#2E4C4B"/>
+              </linearGradient>
+              <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <!-- rear wing -->
+            <path d="M22 66 L70 62 L66 74 L18 78 Z" fill="#1B2529" stroke="#C8FF4D" stroke-width="2"/>
+            <path d="M52 72 L58 100" stroke="#1B2529" stroke-width="7" stroke-linecap="round"/>
+            <!-- main body -->
+            <path d="M34 104 C42 88 66 84 98 82 L124 60 C136 50 158 45 192 45 L254 45 C276 45 292 52 310 68 L348 74 C376 78 394 88 400 104 L402 122 C402 130 396 134 386 134 L46 134 C34 134 28 128 30 118 Z" fill="url(#bodyGrad)" stroke="#0C1214" stroke-width="2"/>
+            <!-- cockpit -->
+            <path d="M138 78 L156 56 C164 50 178 48 196 48 L246 48 C264 48 276 54 290 69 L296 78 Z" fill="url(#glassGrad)" stroke="#35E0FF" stroke-opacity="0.65" stroke-width="1.5"/>
+            <path d="M214 49 L218 78" stroke="#0C1214" stroke-width="3"/>
+            <!-- side stripe -->
+            <path d="M60 100 L378 100" stroke="url(#limeGrad)" stroke-width="5" stroke-linecap="round" filter="url(#glow)"/>
+            <path d="M74 112 L340 112" stroke="#1E3A33" stroke-width="3" stroke-linecap="round"/>
+            <!-- intake / detail -->
+            <path d="M100 84 L124 80 L118 94 L96 94 Z" fill="#152024"/>
+            <path d="M322 78 L350 82 L346 92 L318 90 Z" fill="#152024"/>
+            <!-- front splitter -->
+            <path d="M352 126 L408 124 L412 132 L356 134 Z" fill="#141D20" stroke="#C8FF4D" stroke-width="1.5"/>
+            <!-- headlight beam -->
+            <path d="M388 92 L418 84 L418 104 L388 102 Z" fill="#C8FF4D" opacity="0.9" filter="url(#glow)"/>
+            <path d="M416 76 L470 56 L470 122 L416 106 Z" fill="url(#limeGrad)" opacity="0.18"/>
+            <!-- tail light -->
+            <path d="M30 94 L44 92 L44 103 L28 104 Z" fill="#FF5C6C" filter="url(#glow)"/>
+            <!-- wheels -->
+            <g class="wheel wheel--rear">
+              <circle cx="106" cy="132" r="33" fill="#0D1215" stroke="#1F2A2E" stroke-width="4"/>
+              <circle cx="106" cy="132" r="22" fill="#182328" stroke="#C8FF4D" stroke-width="2.5"/>
+              <g class="wheel-spokes" stroke="#C8FF4D" stroke-width="2.5" stroke-linecap="round">
+                <line x1="106" y1="112" x2="106" y2="152"/><line x1="86" y1="132" x2="126" y2="132"/>
+                <line x1="92" y1="118" x2="120" y2="146"/><line x1="120" y1="118" x2="92" y2="146"/>
+              </g>
+              <circle cx="106" cy="132" r="6" fill="#C8FF4D"/>
+            </g>
+            <g class="wheel wheel--front">
+              <circle cx="330" cy="132" r="33" fill="#0D1215" stroke="#1F2A2E" stroke-width="4"/>
+              <circle cx="330" cy="132" r="22" fill="#182328" stroke="#35E0FF" stroke-width="2.5"/>
+              <g class="wheel-spokes" stroke="#35E0FF" stroke-width="2.5" stroke-linecap="round">
+                <line x1="330" y1="112" x2="330" y2="152"/><line x1="310" y1="132" x2="350" y2="132"/>
+                <line x1="316" y1="118" x2="344" y2="146"/><line x1="344" y1="118" x2="316" y2="146"/>
+              </g>
+              <circle cx="330" cy="132" r="6" fill="#35E0FF"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="scene-loader">
+        <div class="scene-bar"><span class="scene-bar-fill" id="loader-bar"></span></div>
+        <div class="scene-meta">
+          <span>LOADING EXPERIENCE</span>
+          <span class="scene-percent"><span id="loader-percent">0</span>%</span>
+        </div>
+        <button class="scene-skip" id="loader-skip" type="button">Skip intro &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= UI OVERLAYS ================= -->
+  <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-bar"></span></div>
+  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
+
+  <header class="site-header" id="site-header">
     <nav class="nav container">
       <a class="brand" href="#top" aria-label="Home">
         <span class="brand-mark" aria-hidden="true">AK</span>
@@ -27,22 +144,33 @@
         <li><a href="#about">About</a></li>
         <li><a href="#skills">Skills</a></li>
         <li><a href="#projects">Work</a></li>
-        <li><a href="#playground" class="nav-play">Play</a></li>
+        <li><a href="#playground" class="nav-play"><span class="nav-play-dot" aria-hidden="true"></span>Play</a></li>
         <li><a href="#writing">Writing</a></li>
         <li><a class="nav-contact" href="#contact">Contact</a></li>
+        <li><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+          <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button></li>
       </ul>
     </nav>
   </header>
 
   <main id="main">
+    <!-- HERO -->
     <section class="hero container" id="top">
+      <div class="hero-bg" aria-hidden="true">
+        <span class="hero-blob hero-blob--1"></span>
+        <span class="hero-blob hero-blob--2"></span>
+        <span class="hero-blob hero-blob--3"></span>
+      </div>
       <div class="hero-inner">
         <p class="eyebrow reveal">
           <span class="eyebrow-line" aria-hidden="true"></span>
           <span class="eyebrow-text">Writer, Builder, Pharmacy Student &amp; Gamer</span>
         </p>
         <h1 class="hero-title reveal">
-          <span class="hero-name">Amit <span class="name-accent">Kushwaha</span></span>
+          <span class="hero-kicker">Hello, I'm</span>
+          <span class="hero-name glitch" data-text="Amit Kushwaha">Amit <span class="name-accent">Kushwaha</span></span>
         </h1>
         <p class="hero-tagline reveal">
           Exploring the space between <em>science</em>, <em>code</em>, and <em>storytelling</em>.
@@ -51,14 +179,17 @@
           I write Hindi/Hinglish poetry and shayari, build browser mini-games, and experiment with everyday ideas. I'm also a <strong class="inline-highlight">professional gamer</strong> — where focus, reflexes, and strategy meet play.
         </p>
         <div class="hero-actions reveal">
-          <a class="btn btn-primary" href="#projects">See my work</a>
-          <a class="btn btn-ghost" href="#playground">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
-            Play a game
+          <a class="btn btn-primary magnetic" href="#projects">
+            <span>Explore my work</span>
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </a>
-          <a class="btn btn-ghost" href="https://github.com/kushwahaxamit" target="_blank" rel="noopener noreferrer">
-            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
-            GitHub
+          <a class="btn btn-ghost magnetic" href="#playground">
+            <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+            <span>Play a game</span>
+          </a>
+          <a class="btn btn-ghost magnetic" href="https://github.com/kushwahaxamit" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.17 6.839 9.49.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.604-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.167 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+            <span>GitHub</span>
           </a>
         </div>
         <div class="hero-stats reveal" aria-label="Highlights">
@@ -77,26 +208,41 @@
         </div>
       </div>
       <div class="hero-aside reveal">
-        <div class="portrait">
+        <div class="portrait" id="portrait-tilt">
           <div class="portrait-inner has-photo">
             <img class="portrait-photo" src="profile.jpg" alt="Portrait of Amit Kushwaha" width="800" height="1000" loading="eager" decoding="async">
+            <span class="portrait-glare" aria-hidden="true"></span>
           </div>
           <div class="portrait-ring" aria-hidden="true"></div>
+          <div class="portrait-orbit" aria-hidden="true"><span></span></div>
           <div class="portrait-badge">
             <span class="badge-dot" aria-hidden="true"></span>
             <span>Pro Gamer</span>
           </div>
+          <div class="portrait-caption" aria-hidden="true">science · code · stories</div>
         </div>
       </div>
+      <a class="scroll-cue" href="#about" aria-label="Scroll down">
+        <span class="scroll-cue-line"><i></i></span>
+        <span>SCROLL</span>
+      </a>
     </section>
 
-    <div class="section-divider container" aria-hidden="true"><span></span></div>
+    <!-- MARQUEE TICKER -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>SCIENCE <b>✦</b> CODE <b>✦</b> STORYTELLING <b>✦</b> GAMING <b>✦</b> POETRY <b>✦</b> BUILDING <b>✦</b></span>
+        <span>SCIENCE <b>✦</b> CODE <b>✦</b> STORYTELLING <b>✦</b> GAMING <b>✦</b> POETRY <b>✦</b> BUILDING <b>✦</b></span>
+      </div>
+    </div>
 
+    <!-- ABOUT -->
     <section class="section container" id="about">
       <div class="section-grid">
         <div class="section-label reveal">
           <span class="section-num">01</span>
           <h2 class="section-title">About</h2>
+          <span class="section-rule" aria-hidden="true"></span>
         </div>
         <div class="section-body reveal">
           <p class="lead">
@@ -135,40 +281,42 @@
 
     <div class="section-divider container" aria-hidden="true"><span></span></div>
 
+    <!-- SKILLS -->
     <section class="section container" id="skills">
       <div class="section-grid">
         <div class="section-label reveal">
           <span class="section-num">02</span>
           <h2 class="section-title">Skills</h2>
+          <span class="section-rule" aria-hidden="true"></span>
         </div>
         <div class="section-body reveal">
-          <p class="section-intro">A mix of craft, code, and curiosity.</p>
+          <p class="section-intro">A mix of craft, code, and curiosity. Tap a chip to give it a spark.</p>
           <div class="skills-groups">
             <div class="skill-group">
               <h3 class="skill-group-title">Writing &amp; Performance</h3>
               <ul class="chips">
-                <li class="chip">Creative Writing</li>
-                <li class="chip">Hindi/Hinglish Poetry</li>
-                <li class="chip">Spoken Word</li>
+                <li><button class="chip spark-chip" type="button">Creative Writing</button></li>
+                <li><button class="chip spark-chip" type="button">Hindi/Hinglish Poetry</button></li>
+                <li><button class="chip spark-chip" type="button">Spoken Word</button></li>
               </ul>
             </div>
             <div class="skill-group">
               <h3 class="skill-group-title">Building for the Web</h3>
               <ul class="chips">
-                <li class="chip">HTML</li>
-                <li class="chip">CSS</li>
-                <li class="chip">JavaScript</li>
-                <li class="chip">Prototyping</li>
-                <li class="chip">UI Experiments</li>
+                <li><button class="chip spark-chip" type="button">HTML</button></li>
+                <li><button class="chip spark-chip" type="button">CSS</button></li>
+                <li><button class="chip spark-chip" type="button">JavaScript</button></li>
+                <li><button class="chip spark-chip" type="button">Prototyping</button></li>
+                <li><button class="chip spark-chip" type="button">UI Experiments</button></li>
               </ul>
             </div>
             <div class="skill-group">
               <h3 class="skill-group-title">Gaming</h3>
               <ul class="chips">
-                <li class="chip">Professional Gaming</li>
-                <li class="chip">Competitive Play</li>
-                <li class="chip">Strategy &amp; Reflexes</li>
-                <li class="chip">Teamwork</li>
+                <li><button class="chip spark-chip" type="button">Professional Gaming</button></li>
+                <li><button class="chip spark-chip" type="button">Competitive Play</button></li>
+                <li><button class="chip spark-chip" type="button">Strategy &amp; Reflexes</button></li>
+                <li><button class="chip spark-chip" type="button">Teamwork</button></li>
               </ul>
             </div>
           </div>
@@ -178,54 +326,60 @@
 
     <div class="section-divider container" aria-hidden="true"><span></span></div>
 
+    <!-- PROJECTS -->
     <section class="section container" id="projects">
       <div class="section-grid">
         <div class="section-label reveal">
           <span class="section-num">03</span>
           <h2 class="section-title">Selected work</h2>
+          <span class="section-rule" aria-hidden="true"></span>
         </div>
         <div class="section-body reveal">
           <p class="section-intro">Things I've made and things I'm collecting along the way.</p>
           <div class="projects">
-            <article class="project-card">
+            <article class="project-card tilt-card" data-tilt>
+              <div class="card-spotlight" aria-hidden="true"></div>
               <div class="project-top">
                 <p class="project-type">Code / Experiments</p>
                 <span class="project-status">In progress</span>
+              </div>
+              <div class="project-visual" aria-hidden="true">
+                <span class="pv-window"><i></i><i></i><i></i></span>
+                <span class="pv-code">&lt;play /&gt;</span>
+                <span class="pv-orb pv-orb--a"></span><span class="pv-orb pv-orb--b"></span>
               </div>
               <h3 class="project-title">Browser Mini-Games &amp; Interactive Pages</h3>
               <p class="project-desc">
                 Mobile-first HTML/JS experiments — small games, chatbots, and playful UI prototypes built to learn by making.
               </p>
               <ul class="project-tags" aria-label="Technologies">
-                <li>HTML</li>
-                <li>CSS</li>
-                <li>JavaScript</li>
+                <li>HTML</li><li>CSS</li><li>JavaScript</li>
               </ul>
               <div class="project-footer">
-                <span class="project-link muted" aria-disabled="true">
-                  <span class="dot" aria-hidden="true"></span>Live demos coming soon
-                </span>
+                <span class="project-link muted"><span class="dot" aria-hidden="true"></span>Live demos coming soon</span>
               </div>
             </article>
 
-            <article class="project-card">
+            <article class="project-card tilt-card" data-tilt>
+              <div class="card-spotlight" aria-hidden="true"></div>
               <div class="project-top">
                 <p class="project-type">Writing / Performance</p>
                 <span class="project-status">Collecting</span>
+              </div>
+              <div class="project-visual project-visual--poetry" aria-hidden="true">
+                <span class="pv-quote">“</span>
+                <span class="pv-lines"><i></i><i></i><i></i></span>
+                <span class="pv-spark">✦</span>
               </div>
               <h3 class="project-title">Open Mic &amp; Poetry Archive</h3>
               <p class="project-desc">
                 Selected shayari, storytelling sets, and stage notes — a growing home for words meant to be heard as much as read.
               </p>
               <ul class="project-tags" aria-label="Themes">
-                <li>Hindi/Hinglish</li>
-                <li>Shayari</li>
-                <li>Spoken Word</li>
+                <li>Hindi/Hinglish</li><li>Shayari</li><li>Spoken Word</li>
               </ul>
               <div class="project-footer">
-                <span class="project-link muted" aria-disabled="true">
-                  <span class="dot" aria-hidden="true"></span>Archive coming soon
-                </span>
+                <span class="project-link muted"><span class="dot" aria-hidden="true"></span>Archive coming soon</span>
               </div>
             </article>
           </div>
@@ -235,11 +389,14 @@
 
     <div class="section-divider container" aria-hidden="true"><span></span></div>
 
-    <section class="section container" id="playground">
-      <div class="section-grid">
+    <!-- PLAYGROUND / GAME -->
+    <section class="section section--dark" id="playground">
+      <div class="playground-glow" aria-hidden="true"></div>
+      <div class="section-grid container">
         <div class="section-label reveal">
           <span class="section-num">04</span>
           <h2 class="section-title">Playground</h2>
+          <span class="section-rule" aria-hidden="true"></span>
         </div>
         <div class="section-body reveal">
           <p class="lead">A small game, built right in.</p>
@@ -247,7 +404,7 @@
           <div class="game-card">
             <div class="game-top">
               <div>
-                <p class="game-kicker">Mini-game</p>
+                <p class="game-kicker"><span class="game-live-dot" aria-hidden="true"></span> Mini-game</p>
                 <h3 class="game-name">Orb Catch</h3>
               </div>
               <div class="game-stats">
@@ -260,7 +417,7 @@
               <div class="game-overlay" id="game-overlay">
                 <p class="game-overlay-title" id="game-overlay-title">Ready to play?</p>
                 <p class="game-overlay-sub" id="game-overlay-sub">Catch as many orbs as you can in 30 seconds.</p>
-                <button class="btn btn-primary game-btn" id="game-start" type="button">Start game</button>
+                <button class="btn btn-primary game-btn magnetic" id="game-start" type="button"><span>Start game</span></button>
               </div>
             </div>
             <p class="game-hint" id="game-hint">Tip: smaller orbs score more. Build a streak for bonus points.</p>
@@ -269,13 +426,14 @@
       </div>
     </section>
 
+    <!-- WRITING -->
     <div class="section-divider container" aria-hidden="true"><span></span></div>
-
     <section class="section container" id="writing">
       <div class="section-grid">
         <div class="section-label reveal">
           <span class="section-num">05</span>
           <h2 class="section-title">A small note</h2>
+          <span class="section-rule" aria-hidden="true"></span>
         </div>
         <div class="section-body reveal">
           <figure class="quote-card">
@@ -293,11 +451,13 @@
 
     <div class="section-divider container" aria-hidden="true"><span></span></div>
 
+    <!-- CONTACT -->
     <section class="section container" id="contact">
       <div class="section-grid">
         <div class="section-label reveal">
           <span class="section-num">06</span>
           <h2 class="section-title">Contact</h2>
+          <span class="section-rule" aria-hidden="true"></span>
         </div>
         <div class="section-body reveal">
           <p class="lead">Want to collaborate, share a stage, or just say hello?</p>
@@ -330,7 +490,7 @@
               </div>
               <div class="form-footer">
                 <p class="form-fineprint">I'll reply back at the email you give me.</p>
-                <button class="btn btn-primary form-submit" id="form-submit" type="submit">
+                <button class="btn btn-primary form-submit magnetic" id="form-submit" type="submit">
                   <span class="btn-label">Send message</span>
                   <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                 </button>
