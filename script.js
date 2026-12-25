@@ -52,11 +52,17 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
 })();
 
 /* ------------------------------
-   1b. Cute cursor-following mascot
+/* ------------------------------
+   1b. Cute cursor-following mascot + double-tap chat
 ------------------------------ */
 (function () {
   const mascot = document.getElementById('mascot');
   const bubble = document.getElementById('mascot-bubble');
+  const chat = document.getElementById('mascot-chat');
+  const messagesEl = document.getElementById('chat-messages');
+  const chatForm = document.getElementById('chat-form');
+  const chatInput = document.getElementById('chat-input');
+  const chatClose = document.getElementById('chat-close');
   if (!mascot || prefersReduced) return;
 
   const IDLE_MS = 2800;
@@ -68,12 +74,20 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
   let jumpTimer = null;
   let bubbleTimer = null;
   let pointerX = x, pointerY = y;
+  let chatOpen = false;
+  let lastMascotTap = 0;
+  let singleTapTimer = null;
+  let replyQueue = [];
+  let replyBusy = false;
 
   const greetings = ['Hi!', 'Hello! ✦', 'Namaste!', 'Let’s play!', 'I’m awake!', 'Hey there!'];
+  const introLines = [
+    'Arre! Tumne mujhe double-tap kiya 🙈',
+    'Main Amit ka chhota sa mascot dost hoon ✦',
+    'Baat karni hai? Neeche likho, main jawab dunga!'
+  ];
 
-  function place() {
-    mascot.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-  }
+  function place() { mascot.style.transform = `translate3d(${x}px, ${y}px, 0)`; }
   place();
 
   function say(text, ms) {
@@ -92,32 +106,130 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
     jumpTimer = setTimeout(() => mascot.classList.remove('is-jumping'), 500);
   }
 
+  function parkByChat() {
+    tx = Math.max(4, window.innerWidth - 92);
+    ty = Math.max(4, window.innerHeight - 100);
+  }
+
   function wake(e, isMascotClick) {
     const hasPoint = e && Number.isFinite(e.clientX) && Number.isFinite(e.clientY) && (e.clientX || e.clientY);
-    if (hasPoint) {
-      pointerX = e.clientX;
-      pointerY = e.clientY;
-    }
+    if (hasPoint) { pointerX = e.clientX; pointerY = e.clientY; }
     const wasSleeping = sleeping;
-    if (sleeping) {
-      sleeping = false;
-      mascot.classList.remove('is-sleeping');
-    }
+    if (sleeping) { sleeping = false; mascot.classList.remove('is-sleeping'); }
     lastMove = performance.now();
-    // Move near the cursor / tap point with a small offset so it never covers the target
-    if (hasPoint) {
+    if (hasPoint && !chatOpen) {
       tx = Math.max(4, Math.min(window.innerWidth - 68, pointerX + 36));
       ty = Math.max(4, Math.min(window.innerHeight - 68, pointerY + 26));
     }
     if (wasSleeping || isMascotClick) {
       jump();
-      say(isMascotClick ? greetings[Math.floor(Math.random() * greetings.length)] : 'I’m here!', 1200);
+      if (isMascotClick && !chatOpen) {
+        say(greetings[Math.floor(Math.random() * greetings.length)], 1200);
+      } else if (wasSleeping && !chatOpen) {
+        say('I’m here!', 1200);
+      }
     }
   }
 
-  // Mouse movement follows continuously; on touch, only taps move it (no drift while scrolling)
+  // ---- Chat helpers ----
+  function scrollChat() {
+    if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+  function addMessage(text, who) {
+    if (!messagesEl) return;
+    const el = document.createElement('div');
+    el.className = 'chat-msg chat-msg--' + who;
+    el.textContent = text;
+    messagesEl.appendChild(el);
+    scrollChat();
+    if (who === 'buddy') jump();
+  }
+  function showTyping() {
+    if (!messagesEl) return null;
+    const t = document.createElement('div');
+    t.className = 'chat-typing';
+    t.innerHTML = '<i></i><i></i><i></i>';
+    messagesEl.appendChild(t);
+    scrollChat();
+    return t;
+  }
+  function queueReply(text) {
+    replyQueue.push(text);
+    if (!replyBusy) processQueue();
+  }
+  function processQueue() {
+    if (!replyQueue.length) { replyBusy = false; return; }
+    replyBusy = true;
+    const text = replyQueue.shift();
+    const typing = showTyping();
+    const delay = 420 + Math.min(700, text.length * 12);
+    setTimeout(() => {
+      if (typing) typing.remove();
+      addMessage(text, 'buddy');
+      setTimeout(processQueue, 260);
+    }, delay);
+  }
+  function replyFor(message) {
+    const m = message.toLowerCase();
+    if (/(hi|hello|hey|namaste|namaskar|hii)/.test(m)) return 'Namaste! ☺️ Kya haal hain? Main Amit ka mini-buddy hoon!';
+    if (/(game|khel|play|orb)/.test(m)) return 'Playground me “Orb Catch” hai — jaa kar khelo! Main tumhara score bhi dekhta hoon 👀';
+    if (/(poem|shayari|poetry|write|kavita|love|dil)/.test(m)) return 'Amit Hindi/Hinglish shayari likhte hain... dil ki baat lafzon me ✨';
+    if (/(gamer|gaming|game kheloge|pro)/.test(m)) return 'Pro Gamer mode ON 🎮 sharp reflexes aur calm mind — that’s the vibe!';
+    if (/(contact|email|mail|message bhej|milk|baat karni)/.test(m)) return 'Contact section ka form bhar do, seedha Amit ke inbox me aa jayega 💌';
+    if (/(kaun|who|name|tum kya|tu kya)/.test(m)) return 'Main Amit ka chhota sa mascot dost hoon! Double-tap par baat karne lagta hoon 😄';
+    if (/(amit|sir|bhaiya)/.test(m)) return 'Amit writer, builder, pharmacy student aur pro gamer hain — sab ek hi jagah ✦';
+    if (/(thanks|thank|shukriya|dhanyavaad)/.test(m)) return 'Koi baat nahi! Phir kabhi baat karna ✦';
+    const defaults = [
+      'Hmm,interesting! Aur batao? ✦',
+      'Main sun raha hoon 👂',
+      'Amit se milna hai? Neeche form bhar do 💌',
+      'Is site me ek chhota sa game bhi chhupa hai 🎮',
+      'Acha! Mujhe aur kuch puchho 😊'
+    ];
+    return defaults[Math.floor(Math.random() * defaults.length)];
+  }
+
+  function openChat() {
+    if (!chat) return;
+    chatOpen = true;
+    if (bubble) bubble.classList.remove('is-shown');
+    chat.hidden = false;
+    parkByChat();
+    wake(null, false);
+    if (messagesEl && !messagesEl.children.length) {
+      introLines.forEach((line) => queueReply(line));
+    } else {
+      queueReply('Haan main jag gaya! Kya baat karni hai? 😊');
+    }
+    if (chatInput) setTimeout(() => chatInput.focus(), 260);
+  }
+  function closeChat() {
+    if (!chat) return;
+    chatOpen = false;
+    chat.hidden = true;
+    replyQueue = [];
+    if (chatInput) chatInput.blur();
+  }
+
+  if (chatClose) chatClose.addEventListener('click', closeChat);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && chatOpen) closeChat();
+  });
+  if (chatForm && chatInput) {
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text) return;
+      chatInput.value = '';
+      addMessage(text, 'you');
+      lastMove = performance.now();
+      queueReply(replyFor(text));
+    });
+  }
+
+  // Mouse movement follows continuously; on touch, only taps move it
   document.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch') return;
+    if (e.pointerType === 'touch' || chatOpen) return;
     if (document.getElementById('preloader')) return;
     wake(e, false);
   }, { passive: true });
@@ -125,29 +237,41 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
   ['pointerdown', 'touchstart'].forEach((evt) => {
     window.addEventListener(evt, (e) => {
       if (document.getElementById('preloader')) return;
+      if (e.target.closest('.mascot-chat')) return;
       wake(e, false);
     }, { passive: true });
   });
 
   ['keydown', 'scroll'].forEach((evt) => {
     window.addEventListener(evt, () => {
-      if (document.getElementById('preloader')) return;
+      if (document.getElementById('preloader') || chatOpen) return;
       wake(null, false);
     }, { passive: true });
   });
 
-  // Clicking the mascot directly
+  // Single tap = jump & greet; Double tap = open chat
   const body = mascot.querySelector('.mascot-bob');
   if (body) {
     body.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
-      wake(e, true);
+      const now = performance.now();
+      if (now - lastMascotTap < 340) {
+        clearTimeout(singleTapTimer);
+        lastMascotTap = 0;
+        if (chatOpen) closeChat();
+        else openChat();
+      } else {
+        lastMascotTap = now;
+        const evt = { clientX: e.clientX, clientY: e.clientY };
+        singleTapTimer = setTimeout(() => wake(evt, true), 340);
+      }
     });
   }
 
   // Idle loop: sleep when still, smoothly chase cursor when awake
   function loop(now) {
     if (document.getElementById('preloader')) { requestAnimationFrame(loop); return; }
+    if (chatOpen) lastMove = now;
     if (!sleeping && now - lastMove > IDLE_MS) {
       sleeping = true;
       mascot.classList.add('is-sleeping');
@@ -156,7 +280,6 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
       x += (tx - x) * 0.11;
       y += (ty - y) * 0.11;
       place();
-      // Pupils glance toward the pointer
       const pupils = mascot.querySelectorAll('.mascot-pupil');
       const dx = Math.max(-2.2, Math.min(2.2, (pointerX - (x + 33)) * 0.03));
       const dy = Math.max(-2, Math.min(2, (pointerY - (y + 33)) * 0.03));
