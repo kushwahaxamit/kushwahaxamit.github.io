@@ -290,6 +290,12 @@ if (portrait && canHover && !prefersReduced) {
     }
   }
 
+  // Return visitors to the same domain they used (github.io or a custom domain)
+  const nextInput = form.querySelector('input[name="_next"]');
+  if (nextInput && window.location.hostname) {
+    nextInput.value = window.location.origin + window.location.pathname + '#contact-sent';
+  }
+
   form.addEventListener('submit', () => {
     if (submitBtn) submitBtn.classList.add('is-sending');
   });
