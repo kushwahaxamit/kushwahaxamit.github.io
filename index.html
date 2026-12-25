@@ -104,11 +104,12 @@
   <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top">&uarr;</button>
 
   <!-- Cute cursor-following mascot -->
-  <div class="mascot" id="mascot" aria-hidden="true">
+  <div class="mascot" id="mascot" aria-hidden="true" title="Vèërika 🎀">
     <div class="mascot-bob">
       <div class="mascot-zzz"><span>z</span><span>z</span><span>Z</span></div>
       <div class="mascot-bubble" id="mascot-bubble">Hi!</div>
       <svg class="mascot-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <title>Vèërika 🎀</title>
         <defs>
           <linearGradient id="mascotBody" x1="20" y1="12" x2="80" y2="90" gradientUnits="userSpaceOnUse">
             <stop stop-color="#D9F5E4"/>
@@ -152,10 +153,11 @@
   </div>
 
   <!-- Mascot double-tap chat -->
-  <div class="mascot-chat" id="mascot-chat" role="dialog" aria-label="Chat with Amit's mascot" hidden>
+  <div class="mascot-chat" id="mascot-chat" role="dialog" aria-label="Chat with Vèërika 🎀" hidden>
     <div class="chat-head">
-      <span class="chat-avatar" aria-hidden="true">✦</span>
-      <span class="chat-title">Amit's Buddy <small>online</small></span>
+      <span class="chat-avatar" aria-hidden="true">🎀</span>
+      <span class="chat-title">Vèërika 🎀 <small id="ai-status">offline</small></span>
+      <button class="chat-key-btn" id="chat-key-btn" type="button" aria-label="Gemini AI settings" title="Gemini AI key">🔑</button>
       <button class="chat-mode-btn" id="chat-mode-btn" type="button" aria-label="Change chat vibe" title="Change vibe">⚙</button>
       <button class="chat-close" id="chat-close" type="button" aria-label="Close chat">&times;</button>
     </div>
@@ -164,6 +166,15 @@
       <button type="button" data-mode="flirt">Ladki ✨ <small>Flirt</small></button>
       <button type="button" data-mode="roast">Ladka 🔥 <small>Roast</small></button>
       <button type="button" data-mode="neutral">Neutral 😊 <small>Friendly</small></button>
+    </div>
+    <div class="chat-key-panel" id="chat-key-panel" hidden>
+      <p class="chat-key-title"><strong>Gemini AI</strong> <span id="ai-key-state">Not connected</span></p>
+      <p class="chat-key-hint">Apni free Gemini API key paste karo — sirf tumhare browser me save hogi, website ke code me nahi. <a href="https://aistudio.google.com/app/apikeys" target="_blank" rel="noopener noreferrer">Free key banayein ↗</a></p>
+      <div class="chat-key-row">
+        <input id="gemini-key" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false" aria-label="Gemini API key">
+        <button id="gemini-save" type="button">Save</button>
+        <button id="gemini-clear" type="button" aria-label="Remove Gemini key" title="Remove key">✕</button>
+      </div>
     </div>
     <form class="chat-input-row" id="chat-form">
       <input id="chat-input" type="text" placeholder="Type a message..." maxlength="160" autocomplete="off" aria-label="Message to mascot">

@@ -65,6 +65,13 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
   const chatClose = document.getElementById('chat-close');
   const chatQuick = document.getElementById('chat-quick');
   const chatModeBtn = document.getElementById('chat-mode-btn');
+  const chatKeyBtn = document.getElementById('chat-key-btn');
+  const chatKeyPanel = document.getElementById('chat-key-panel');
+  const aiStatus = document.getElementById('ai-status');
+  const aiKeyState = document.getElementById('ai-key-state');
+  const geminiKeyInput = document.getElementById('gemini-key');
+  const geminiSave = document.getElementById('gemini-save');
+  const geminiClear = document.getElementById('gemini-clear');
   if (!mascot || prefersReduced) return;
 
   const IDLE_MS = 2800;
@@ -82,25 +89,31 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
   let replyQueue = [];
   let replyBusy = false;
   let mode = 'neutral';
-  try { mode = localStorage.getItem('amit_mascot_mode') || 'neutral'; } catch (e) { mode = 'neutral'; }
+  let apiKey = '';
+  let chatHistory = [];
+  const GEMINI_MODEL = 'gemini-2.5-flash';
+  try {
+    mode = localStorage.getItem('amit_mascot_mode') || 'neutral';
+    apiKey = localStorage.getItem('amit_gemini_key') || '';
+  } catch (e) {}
   if (!['flirt', 'roast', 'neutral'].includes(mode)) mode = 'neutral';
 
-  const greetings = ['Hi!', 'Hello! ✦', 'Namaste!', 'Let’s play!', 'I’m awake!', 'Hey there!'];
+  const greetings = ['Hi! 🎀', 'Namaste! ✦', 'Vèërika here!', 'Let’s play!', 'I’m awake!', 'Hey there!'];
   const introByMode = {
     neutral: [
-      'Arre! Tumne mujhe double-tap kiya 🙈',
-      'Main Amit ka chhota sa mascot dost hoon ✦',
-      'Upar apna vibe chuno (Ladki / Ladka / Neutral), ya seedha likh do — main usi hisaab se baat karunga!'
+      'Arre! Tumne mujhe double-tap kiya 🙈 Main Vèërika 🎀 hoon!',
+      'Main Vèërika 🎀 hoon — Amit ka chhota sa mascot dost ✦',
+      'Upar apna vibe chuno (Ladki / Ladka / Neutral), ya seedha likh do — main usi hisaab se baat karungi!'
     ],
     flirt: [
-      'Arre, aagaya ho tum... main wait hi kar raha tha 😊',
+      'Arre, aagaya ho tum... Vèërika 🎀 wait hi kar rahi thi 😊',
       'Aaj site par ek bahut hi charming visitor aayi hai ✨',
-      'Bolo, kya baat karni hai? Main poori tareeq se sununga 😉'
+      'Bolo, kya baat karni hai? Main poori tareeq se sunungi 😉'
     ],
     roast: [
-      'Oh ho, double-tap karke mereko jagaya? Brave move 😏',
+      'Oh ho, double-tap karke Vèërika 🎀 ko jagaya? Brave move 😏',
       'Chalo, main Amit ka official roast bot hoon — bach ke rehna 🔥',
-      'Likho kuch, dekhte hain tumhari batting kaise karta hoon 🏏'
+      'Likho kuch, dekhte hain tumhari batting kaise karti hoon 🏏'
     ]
   };
 
@@ -188,22 +201,22 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
   }
   const replies = {
     neutral: [
-      [/(hi|hello|hey|namaste|namaskar|hii)/, 'Namaste! ☺️ Kya haal hain? Main Amit ka mini-buddy hoon!'],
+      [/(hi|hello|hey|namaste|namaskar|hii)/, 'Namaste! ☺️ Kya haal hain? Main Vèërika 🎀 hoon, Amit ki mini-buddy!'],
       [/(game|khel|play|orb)/, 'Playground me “Orb Catch” hai — jaa kar khelo! Main tumhara score bhi dekhta hoon 👀'],
       [/(poem|shayari|poetry|write|kavita|love|dil)/, 'Amit Hindi/Hinglish shayari likhte hain... dil ki baat lafzon me ✨'],
       [/(gamer|gaming|pro)/, 'Pro Gamer mode ON 🎮 sharp reflexes aur calm mind — that’s the vibe!'],
       [/(contact|email|mail|message bhej|milk|baat karni)/, 'Contact section ka form bhar do, seedha Amit ke inbox me aa jayega 💌'],
-      [/(kaun|who|name|tum kya|tu kya)/, 'Main Amit ka chhota sa mascot dost hoon! Double-tap par baat karne lagta hoon 😄'],
+      [/(kaun|who|name|tum kya|tu kya)/, 'Main Vèërika 🎀 hoon, Amit ki mascot dost! Double-tap par baat karne lagti hoon 😄'],
       [/(amit|sir|bhaiya)/, 'Amit writer, builder, pharmacy student aur pro gamer hain — sab ek hi jagah ✦'],
       [/(thanks|thank|shukriya|dhanyavaad)/, 'Koi baat nahi! Phir kabhi baat karna ✦']
     ],
     flirt: [
       [/(hi|hello|hey|namaste|namaskar|hii)/, 'Arre namaste... aap aayi to site bhi thoda sa roshni se bhar gaya ✨😊'],
-      [/(game|khel|play|orb)/, 'Orb Catch khelo na mere saath — main tumhara score se zyada tumhari smile dekhunga 😉'],
+      [/(game|khel|play|orb)/, 'Orb Catch khelo na mere saath — main tumhara score se zyada tumhari smile dekhungi 😉'],
       [/(poem|shayari|poetry|write|kavita|love|dil)/, 'Ek line tumhare liye: “Tum aaye to waqt bhi thoda ruk gaya...” ✨💌'],
       [/(gamer|gaming|pro)/, 'Main pro gamer hoon... par tumhare saamne mera focus thoda jitter ho jata hai 🎮😄'],
       [/(contact|email|mail|message bhej|milk|baat karni)/, 'Form bhar do, ya seedha yahin mere dil me likh do 💌'],
-      [/(kaun|who|name|tum kya|tu kya)/, 'Main Amit ka mascot hoon — aur ab tumhara personal cheerleader 😊✦'],
+      [/(kaun|who|name|tum kya|tu kya)/, 'Main Vèërika 🎀 hoon — Amit ki mascot aur ab tumhari personal cheerleader 😊✦'],
       [/(amit|sir|bhaiya)/, 'Amit likhta, banata aur khelta hai... aur ab tumhari baat sun raha hai ✨'],
       [/(thanks|thank|shukriya|dhanyavaad)/, 'Shukriya? Aapki baat karne ka mauka milna hi kaafi hai 😊']
     ],
@@ -219,13 +232,13 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
     ]
   };
   const defaultsByMode = {
-    neutral: ['Hmm, interesting! Aur batao? ✦', 'Main sun raha hoon 👂', 'Amit se milna hai? Neeche form bhar do 💌', 'Is site me ek chhota sa game bhi chhupa hai 🎮', 'Acha! Mujhe aur kuch puchho 😊'],
-    flirt: ['Aap baat karte rahiye, main yahin hoon ✨', 'Itni pyari baat... dobara boliye na 😊', 'Aaj ka best visitor award tumhe mil gaya 🏆💚', 'Aur kuch? Main poori tareeq se sununga 😉'],
+    neutral: ['Hmm, interesting! Aur batao? ✦', 'Main sun rahi hoon 👂', 'Amit se milna hai? Neeche form bhar do 💌', 'Is site me ek chhota sa game bhi chhupa hai 🎮', 'Acha! Mujhe aur kuch puchho 😊'],
+    flirt: ['Aap baat karte rahiye, main yahin hoon ✨', 'Itni pyari baat... dobara boliye na 😊', 'Aaj ka best visitor award tumhe mil gaya 🏆💚', 'Aur kuch? Main poori tareeq se sunungi 😉'],
     roast: ['Bas itna? Mera roast meter abhi green hai 😏', 'Yeh baat thi ya warm-up? 🔥', 'Tumhari confidence 100%, execution... alag subject 😂', 'Chalo, agla attempt thoda sharp rakho 🏏']
   };
   const modeChangeLines = {
     flirt: 'Vibe set: Ladki ✨ Ab thoda sa charm, thoda sa masti — bolo, kya sunna hai? 😉',
-    roast: 'Vibe set: Ladka 🔥 Roast mode ON — jo bhi likhoge, main thoda tez jawab dunga 😏',
+    roast: 'Vibe set: Ladka 🔥 Roast mode ON — jo bhi likhoge, main thoda tez jawab dungi 😏',
     neutral: 'Vibe set: Neutral 😊 Friendly mode ON — free me baat karo!'
   };
   const modeIcons = { flirt: '💚', roast: '🔥', neutral: '⚙' };
@@ -242,6 +255,20 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
       });
     }
   }
+  function updateAIUI() {
+    const on = Boolean(apiKey);
+    if (aiStatus) {
+      aiStatus.textContent = on ? 'Gemini AI' : 'offline';
+      aiStatus.classList.toggle('is-ai', on);
+    }
+    if (aiKeyState) {
+      aiKeyState.textContent = on ? 'Connected ✦' : 'Not connected';
+      aiKeyState.classList.toggle('is-on', on);
+    }
+    if (geminiKeyInput && document.activeElement !== geminiKeyInput) {
+      geminiKeyInput.value = on ? apiKey : '';
+    }
+  }
   function setMode(next, announce) {
     if (!['flirt', 'roast', 'neutral'].includes(next)) return;
     mode = next;
@@ -250,7 +277,55 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
     if (chatQuick) chatQuick.hidden = true;
     if (announce) queueReply(modeChangeLines[mode]);
   }
+  function systemPrompt() {
+    const base = 'You are Vèërika 🎀, the cute, witty, slightly sassy mascot of Amit Kushwaha\'s portfolio website. Amit is a writer, Hindi/Hinglish poet, pharmacy student, browser mini-game builder and a pro gamer. ' +
+      'Always reply in natural Hinglish (Hindi in Latin script mixed with casual English), 1 to 3 short sentences, playful with light emojis. Never say you are an AI or a language model. Never invent contact details, links, or facts about Amit. Keep everything wholesome, friendly and safe.';
+    const styles = {
+      flirt: 'VIBE: The visitor chose Ladki / Flirt mode. Be charming, complimentary, cute and flirty, but respectful and clean — no explicit content.',
+      roast: 'VIBE: The visitor chose Ladka / Roast mode. Playfully tease and roast them (typing speed, reflexes, overconfidence) like a witty friend. Never mean, abusive or hateful.',
+      neutral: 'VIBE: Neutral friendly mode. Warm, helpful, curious and fun. Mention Amit\'s writing, the Orb Catch game, or the contact form when relevant.'
+    };
+    return base + ' ' + (styles[mode] || styles.neutral);
+  }
+  async function askGemini(text) {
+    if (!apiKey) return null;
+    chatHistory.push({ role: 'user', parts: [{ text: text }] });
+    if (chatHistory.length > 12) chatHistory = chatHistory.slice(-12);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + GEMINI_MODEL + ':generateContent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt() }] },
+          contents: chatHistory,
+          generationConfig: { temperature: 0.9, maxOutputTokens: 180 }
+        }),
+        signal: controller.signal
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 400 || res.status === 401 || res.status === 403) {
+          apiKey = '';
+          try { localStorage.removeItem('amit_gemini_key'); } catch (e) {}
+          updateAIUI();
+        }
+        throw new Error(data.error?.message || 'HTTP ' + res.status);
+      }
+      const reply = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('').trim();
+      if (!reply) throw new Error('Empty reply');
+      chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+      return reply.slice(0, 600);
+    } catch (err) {
+      chatHistory = [];
+      return null;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
   updateModeUI();
+  updateAIUI();
 
   function replyFor(message) {
     const m = message.toLowerCase();
@@ -273,7 +348,7 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
     if (messagesEl && !messagesEl.children.length) {
       (introByMode[mode] || introByMode.neutral).forEach((line) => queueReply(line));
     } else {
-      queueReply('Haan main jag gaya! Kya baat karni hai? 😊');
+      queueReply('Haan Vèërika 🎀 jag gayi! Kya baat karni hai? 😊');
     }
     if (chatQuick) chatQuick.hidden = (mode !== 'neutral');
     if (chatInput) setTimeout(() => chatInput.focus(), 260);
@@ -292,19 +367,61 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
       btn.addEventListener('click', () => setMode(btn.dataset.mode, true));
     });
   }
+  if (chatKeyBtn && chatKeyPanel) {
+    chatKeyBtn.addEventListener('click', () => {
+      chatKeyPanel.hidden = !chatKeyPanel.hidden;
+      if (!chatKeyPanel.hidden && geminiKeyInput) geminiKeyInput.focus();
+    });
+  }
+  if (geminiSave) {
+    geminiSave.addEventListener('click', () => {
+      const val = (geminiKeyInput && geminiKeyInput.value || '').trim();
+      if (!val) { addMessage('Pehle Gemini API key paste karo 🔑', 'buddy'); return; }
+      apiKey = val;
+      try { localStorage.setItem('amit_gemini_key', val); } catch (e) {}
+      chatHistory = [];
+      updateAIUI();
+      if (chatKeyPanel) chatKeyPanel.hidden = true;
+      queueReply('Gemini AI connect ho gaya! Ab Vèërika 🎀 aur sharp baat karungi ✨');
+    });
+  }
+  if (geminiClear) {
+    geminiClear.addEventListener('click', () => {
+      apiKey = '';
+      chatHistory = [];
+      try { localStorage.removeItem('amit_gemini_key'); } catch (e) {}
+      updateAIUI();
+      if (geminiKeyInput) geminiKeyInput.value = '';
+      queueReply('Gemini key hata diya — ab offline mode me baat karungi 😊');
+    });
+  }
   if (chatClose) chatClose.addEventListener('click', closeChat);
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && chatOpen) closeChat();
   });
   if (chatForm && chatInput) {
-    chatForm.addEventListener('submit', (e) => {
+    chatForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const text = chatInput.value.trim();
       if (!text) return;
       chatInput.value = '';
       addMessage(text, 'you');
       lastMove = performance.now();
-      queueReply(replyFor(text));
+
+      const lower = text.toLowerCase();
+      if (/\b(ladki|girl|flirt)\b/.test(lower)) setMode('flirt', false);
+      else if (/\b(ladka|boy|roast)\b/.test(lower)) setMode('roast', false);
+      else if (/\b(neutral|friendly)\b/.test(lower)) setMode('neutral', false);
+
+      if (apiKey) {
+        const typing = showTyping();
+        const reply = await askGemini(text);
+        if (typing) typing.remove();
+        if (reply) addMessage(reply, 'buddy');
+        else queueReply('Oops, Gemini se connect nahi ho paya 😅 Chalo, main khud baat karti hoon!');
+      } else {
+        queueReply(replyFor(text));
+      }
     });
   }
 
