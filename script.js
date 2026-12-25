@@ -93,28 +93,46 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
   }
 
   function wake(e, isMascotClick) {
-    pointerX = e && typeof e.clientX === 'number' ? e.clientX : tx + 40;
-    pointerY = e && typeof e.clientY === 'number' ? e.clientY : ty + 40;
+    const hasPoint = e && Number.isFinite(e.clientX) && Number.isFinite(e.clientY) && (e.clientX || e.clientY);
+    if (hasPoint) {
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+    }
     const wasSleeping = sleeping;
     if (sleeping) {
       sleeping = false;
       mascot.classList.remove('is-sleeping');
     }
     lastMove = performance.now();
-    // Follow near the cursor with a small offset so the cursor stays visible
-    tx = Math.max(4, Math.min(window.innerWidth - 68, pointerX + 36));
-    ty = Math.max(4, Math.min(window.innerHeight - 68, pointerY + 26));
+    // Move near the cursor / tap point with a small offset so it never covers the target
+    if (hasPoint) {
+      tx = Math.max(4, Math.min(window.innerWidth - 68, pointerX + 36));
+      ty = Math.max(4, Math.min(window.innerHeight - 68, pointerY + 26));
+    }
     if (wasSleeping || isMascotClick) {
       jump();
       say(isMascotClick ? greetings[Math.floor(Math.random() * greetings.length)] : 'I’m here!', 1200);
     }
   }
 
-  // Track cursor eyes & follow movement
-  ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'scroll'].forEach((evt) => {
+  // Mouse movement follows continuously; on touch, only taps move it (no drift while scrolling)
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    if (document.getElementById('preloader')) return;
+    wake(e, false);
+  }, { passive: true });
+
+  ['pointerdown', 'touchstart'].forEach((evt) => {
     window.addEventListener(evt, (e) => {
       if (document.getElementById('preloader')) return;
       wake(e, false);
+    }, { passive: true });
+  });
+
+  ['keydown', 'scroll'].forEach((evt) => {
+    window.addEventListener(evt, () => {
+      if (document.getElementById('preloader')) return;
+      wake(null, false);
     }, { passive: true });
   });
 
