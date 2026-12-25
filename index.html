@@ -156,9 +156,15 @@
     <div class="chat-head">
       <span class="chat-avatar" aria-hidden="true">✦</span>
       <span class="chat-title">Amit's Buddy <small>online</small></span>
+      <button class="chat-mode-btn" id="chat-mode-btn" type="button" aria-label="Change chat vibe" title="Change vibe">⚙</button>
       <button class="chat-close" id="chat-close" type="button" aria-label="Close chat">&times;</button>
     </div>
     <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+    <div class="chat-quick" id="chat-quick" hidden>
+      <button type="button" data-mode="flirt">Ladki ✨ <small>Flirt</small></button>
+      <button type="button" data-mode="roast">Ladka 🔥 <small>Roast</small></button>
+      <button type="button" data-mode="neutral">Neutral 😊 <small>Friendly</small></button>
+    </div>
     <form class="chat-input-row" id="chat-form">
       <input id="chat-input" type="text" placeholder="Type a message..." maxlength="160" autocomplete="off" aria-label="Message to mascot">
       <button type="submit" aria-label="Send message">&rarr;</button>

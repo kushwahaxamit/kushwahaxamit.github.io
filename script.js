@@ -63,6 +63,8 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
   const chatForm = document.getElementById('chat-form');
   const chatInput = document.getElementById('chat-input');
   const chatClose = document.getElementById('chat-close');
+  const chatQuick = document.getElementById('chat-quick');
+  const chatModeBtn = document.getElementById('chat-mode-btn');
   if (!mascot || prefersReduced) return;
 
   const IDLE_MS = 2800;
@@ -79,13 +81,28 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
   let singleTapTimer = null;
   let replyQueue = [];
   let replyBusy = false;
+  let mode = 'neutral';
+  try { mode = localStorage.getItem('amit_mascot_mode') || 'neutral'; } catch (e) { mode = 'neutral'; }
+  if (!['flirt', 'roast', 'neutral'].includes(mode)) mode = 'neutral';
 
   const greetings = ['Hi!', 'Hello! ✦', 'Namaste!', 'Let’s play!', 'I’m awake!', 'Hey there!'];
-  const introLines = [
-    'Arre! Tumne mujhe double-tap kiya 🙈',
-    'Main Amit ka chhota sa mascot dost hoon ✦',
-    'Baat karni hai? Neeche likho, main jawab dunga!'
-  ];
+  const introByMode = {
+    neutral: [
+      'Arre! Tumne mujhe double-tap kiya 🙈',
+      'Main Amit ka chhota sa mascot dost hoon ✦',
+      'Upar apna vibe chuno (Ladki / Ladka / Neutral), ya seedha likh do — main usi hisaab se baat karunga!'
+    ],
+    flirt: [
+      'Arre, aagaya ho tum... main wait hi kar raha tha 😊',
+      'Aaj site par ek bahut hi charming visitor aayi hai ✨',
+      'Bolo, kya baat karni hai? Main poori tareeq se sununga 😉'
+    ],
+    roast: [
+      'Oh ho, double-tap karke mereko jagaya? Brave move 😏',
+      'Chalo, main Amit ka official roast bot hoon — bach ke rehna 🔥',
+      'Likho kuch, dekhte hain tumhari batting kaise karta hoon 🏏'
+    ]
+  };
 
   function place() { mascot.style.transform = `translate3d(${x}px, ${y}px, 0)`; }
   place();
@@ -169,23 +186,80 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
       setTimeout(processQueue, 260);
     }, delay);
   }
+  const replies = {
+    neutral: [
+      [/(hi|hello|hey|namaste|namaskar|hii)/, 'Namaste! ☺️ Kya haal hain? Main Amit ka mini-buddy hoon!'],
+      [/(game|khel|play|orb)/, 'Playground me “Orb Catch” hai — jaa kar khelo! Main tumhara score bhi dekhta hoon 👀'],
+      [/(poem|shayari|poetry|write|kavita|love|dil)/, 'Amit Hindi/Hinglish shayari likhte hain... dil ki baat lafzon me ✨'],
+      [/(gamer|gaming|pro)/, 'Pro Gamer mode ON 🎮 sharp reflexes aur calm mind — that’s the vibe!'],
+      [/(contact|email|mail|message bhej|milk|baat karni)/, 'Contact section ka form bhar do, seedha Amit ke inbox me aa jayega 💌'],
+      [/(kaun|who|name|tum kya|tu kya)/, 'Main Amit ka chhota sa mascot dost hoon! Double-tap par baat karne lagta hoon 😄'],
+      [/(amit|sir|bhaiya)/, 'Amit writer, builder, pharmacy student aur pro gamer hain — sab ek hi jagah ✦'],
+      [/(thanks|thank|shukriya|dhanyavaad)/, 'Koi baat nahi! Phir kabhi baat karna ✦']
+    ],
+    flirt: [
+      [/(hi|hello|hey|namaste|namaskar|hii)/, 'Arre namaste... aap aayi to site bhi thoda sa roshni se bhar gaya ✨😊'],
+      [/(game|khel|play|orb)/, 'Orb Catch khelo na mere saath — main tumhara score se zyada tumhari smile dekhunga 😉'],
+      [/(poem|shayari|poetry|write|kavita|love|dil)/, 'Ek line tumhare liye: “Tum aaye to waqt bhi thoda ruk gaya...” ✨💌'],
+      [/(gamer|gaming|pro)/, 'Main pro gamer hoon... par tumhare saamne mera focus thoda jitter ho jata hai 🎮😄'],
+      [/(contact|email|mail|message bhej|milk|baat karni)/, 'Form bhar do, ya seedha yahin mere dil me likh do 💌'],
+      [/(kaun|who|name|tum kya|tu kya)/, 'Main Amit ka mascot hoon — aur ab tumhara personal cheerleader 😊✦'],
+      [/(amit|sir|bhaiya)/, 'Amit likhta, banata aur khelta hai... aur ab tumhari baat sun raha hai ✨'],
+      [/(thanks|thank|shukriya|dhanyavaad)/, 'Shukriya? Aapki baat karne ka mauka milna hi kaafi hai 😊']
+    ],
+    roast: [
+      [/(hi|hello|hey|namaste|namaskar|hii)/, 'Arre "hi" bhi itni der se? Chalo, main bura nahi maanta 😏🔥'],
+      [/(game|khel|play|orb)/, 'Orb Catch me tumhara score dekh ke lagta hai reflexes Wi-Fi pe atak gaye 📡🏏'],
+      [/(poem|shayari|poetry|write|kavita|love|dil)/, 'Shayari likhna easy hai, maine jaise roast karna mushkil — chalo, koshish kar lo ✍️🔥'],
+      [/(gamer|gaming|pro)/, '"Pro gamer"? Bhai pehle keyboard se dosti kar lo, lobby me gira mat dena 🎮😏'],
+      [/(contact|email|mail|message bhej|milk|baat karni)/, 'Form bharoge to Amit ko message jayega... aur main tumhari spelling ka audit karunga 📝'],
+      [/(kaun|who|name|tum kya|tu kya)/, 'Tum kaun ho? Ek insaan jo mascot se baat kar raha hai — already legend 😎'],
+      [/(amit|sir|bhaiya)/, 'Amit toh theek hai, asli issue tumhari typing speed hai ⌨️🔥'],
+      [/(thanks|thank|shukriya|dhanyavaad)/, 'Shukriya? Pehli baar kisi ne roast sun kar thanks bola 😂']
+    ]
+  };
+  const defaultsByMode = {
+    neutral: ['Hmm, interesting! Aur batao? ✦', 'Main sun raha hoon 👂', 'Amit se milna hai? Neeche form bhar do 💌', 'Is site me ek chhota sa game bhi chhupa hai 🎮', 'Acha! Mujhe aur kuch puchho 😊'],
+    flirt: ['Aap baat karte rahiye, main yahin hoon ✨', 'Itni pyari baat... dobara boliye na 😊', 'Aaj ka best visitor award tumhe mil gaya 🏆💚', 'Aur kuch? Main poori tareeq se sununga 😉'],
+    roast: ['Bas itna? Mera roast meter abhi green hai 😏', 'Yeh baat thi ya warm-up? 🔥', 'Tumhari confidence 100%, execution... alag subject 😂', 'Chalo, agla attempt thoda sharp rakho 🏏']
+  };
+  const modeChangeLines = {
+    flirt: 'Vibe set: Ladki ✨ Ab thoda sa charm, thoda sa masti — bolo, kya sunna hai? 😉',
+    roast: 'Vibe set: Ladka 🔥 Roast mode ON — jo bhi likhoge, main thoda tez jawab dunga 😏',
+    neutral: 'Vibe set: Neutral 😊 Friendly mode ON — free me baat karo!'
+  };
+  const modeIcons = { flirt: '💚', roast: '🔥', neutral: '⚙' };
+
+  function updateModeUI() {
+    if (chatModeBtn) {
+      chatModeBtn.textContent = modeIcons[mode] || '⚙';
+      chatModeBtn.title = 'Vibe: ' + mode + ' (change)';
+      chatModeBtn.setAttribute('aria-label', 'Change chat vibe, currently ' + mode);
+    }
+    if (chatQuick) {
+      chatQuick.querySelectorAll('button[data-mode]').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.mode === mode);
+      });
+    }
+  }
+  function setMode(next, announce) {
+    if (!['flirt', 'roast', 'neutral'].includes(next)) return;
+    mode = next;
+    try { localStorage.setItem('amit_mascot_mode', mode); } catch (e) {}
+    updateModeUI();
+    if (chatQuick) chatQuick.hidden = true;
+    if (announce) queueReply(modeChangeLines[mode]);
+  }
+  updateModeUI();
+
   function replyFor(message) {
     const m = message.toLowerCase();
-    if (/(hi|hello|hey|namaste|namaskar|hii)/.test(m)) return 'Namaste! ☺️ Kya haal hain? Main Amit ka mini-buddy hoon!';
-    if (/(game|khel|play|orb)/.test(m)) return 'Playground me “Orb Catch” hai — jaa kar khelo! Main tumhara score bhi dekhta hoon 👀';
-    if (/(poem|shayari|poetry|write|kavita|love|dil)/.test(m)) return 'Amit Hindi/Hinglish shayari likhte hain... dil ki baat lafzon me ✨';
-    if (/(gamer|gaming|game kheloge|pro)/.test(m)) return 'Pro Gamer mode ON 🎮 sharp reflexes aur calm mind — that’s the vibe!';
-    if (/(contact|email|mail|message bhej|milk|baat karni)/.test(m)) return 'Contact section ka form bhar do, seedha Amit ke inbox me aa jayega 💌';
-    if (/(kaun|who|name|tum kya|tu kya)/.test(m)) return 'Main Amit ka chhota sa mascot dost hoon! Double-tap par baat karne lagta hoon 😄';
-    if (/(amit|sir|bhaiya)/.test(m)) return 'Amit writer, builder, pharmacy student aur pro gamer hain — sab ek hi jagah ✦';
-    if (/(thanks|thank|shukriya|dhanyavaad)/.test(m)) return 'Koi baat nahi! Phir kabhi baat karna ✦';
-    const defaults = [
-      'Hmm,interesting! Aur batao? ✦',
-      'Main sun raha hoon 👂',
-      'Amit se milna hai? Neeche form bhar do 💌',
-      'Is site me ek chhota sa game bhi chhupa hai 🎮',
-      'Acha! Mujhe aur kuch puchho 😊'
-    ];
+    if (/\b(ladki|girl|flirt)\b/.test(m)) { setMode('flirt', false); return modeChangeLines.flirt; }
+    if (/\b(ladka|boy|roast)\b/.test(m)) { setMode('roast', false); return modeChangeLines.roast; }
+    if (/\b(neutral|friendly)\b/.test(m)) { setMode('neutral', false); return modeChangeLines.neutral; }
+    const rules = replies[mode] || replies.neutral;
+    for (const [pattern, answer] of rules) if (pattern.test(m)) return answer;
+    const defaults = defaultsByMode[mode] || defaultsByMode.neutral;
     return defaults[Math.floor(Math.random() * defaults.length)];
   }
 
@@ -197,10 +271,11 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
     parkByChat();
     wake(null, false);
     if (messagesEl && !messagesEl.children.length) {
-      introLines.forEach((line) => queueReply(line));
+      (introByMode[mode] || introByMode.neutral).forEach((line) => queueReply(line));
     } else {
       queueReply('Haan main jag gaya! Kya baat karni hai? 😊');
     }
+    if (chatQuick) chatQuick.hidden = (mode !== 'neutral');
     if (chatInput) setTimeout(() => chatInput.focus(), 260);
   }
   function closeChat() {
@@ -211,6 +286,12 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
     if (chatInput) chatInput.blur();
   }
 
+  if (chatModeBtn && chatQuick) {
+    chatModeBtn.addEventListener('click', () => { chatQuick.hidden = !chatQuick.hidden; });
+    chatQuick.querySelectorAll('button[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => setMode(btn.dataset.mode, true));
+    });
+  }
   if (chatClose) chatClose.addEventListener('click', closeChat);
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && chatOpen) closeChat();
