@@ -100,8 +100,10 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
     }
     lastMove = performance.now();
     if (hasPoint) {
-      tx = Math.max(4, Math.min(window.innerWidth - 68, pointerX + 36));
-      ty = Math.max(4, Math.min(window.innerHeight - 68, pointerY + 26));
+      const size = mascot.offsetWidth || 60;
+      // Sit right on the cursor, centered
+      tx = Math.max(0, Math.min(window.innerWidth - size, pointerX - size / 2));
+      ty = Math.max(0, Math.min(window.innerHeight - size, pointerY - size / 2));
     }
     if (wasSleeping) jump();
   }
@@ -126,8 +128,13 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
   ['pointerdown', 'touchstart'].forEach((evt) => {
     window.addEventListener(evt, (e) => {
       if (document.getElementById('preloader')) return;
-      if (e.target.closest('#mascot-bob')) return;
+      const size = mascot.offsetWidth || 60;
+      const nearMascot = Math.hypot(e.clientX - (x + size / 2), e.clientY - (y + size / 2)) < size * 0.7;
       wake(e);
+      if (nearMascot) {
+        jump();
+        showPopup(2400);
+      }
     }, { passive: true });
   });
 
@@ -138,14 +145,7 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
     }, { passive: true });
   });
 
-  bob.addEventListener('click', (e) => {
-    e.stopPropagation();
-    wake(e);
-    jump();
-    showPopup(2400);
-  });
-
-  // Idle loop: sleep when still, smoothly follow cursor when awake
+  // Idle loop: sleep when still, follow cursor closely when awake
   function loop(now) {
     if (document.getElementById('preloader')) { requestAnimationFrame(loop); return; }
     if (!sleeping && now - lastMove > IDLE_MS) {
@@ -153,8 +153,8 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
       mascot.classList.add('is-sleeping');
     }
     if (!sleeping) {
-      x += (tx - x) * 0.11;
-      y += (ty - y) * 0.11;
+      x += (tx - x) * 0.24;
+      y += (ty - y) * 0.24;
       place();
       const pupils = mascot.querySelectorAll('.mascot-pupil');
       const dx = Math.max(-2.2, Math.min(2.2, (pointerX - (x + 30)) * 0.03));

@@ -191,8 +191,7 @@ button { font: inherit; color: inherit; background: none; border: none; padding:
 .mascot-bob {
   width: 100%; height: 100%;
   position: relative;
-  pointer-events: auto;
-  cursor: pointer;
+  pointer-events: none;
   filter: drop-shadow(0 8px 14px rgba(30,50,40,0.18));
   animation: mascotBreathe 2.6s ease-in-out infinite;
   transform-origin: center bottom;
