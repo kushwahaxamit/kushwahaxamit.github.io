@@ -53,21 +53,60 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
 /* ------------------------------
 /* ------------------------------
-   1b. Vèërika 🎀 mascot popup
+   1b. Vèërika 🎀 cursor-following mascot
 ------------------------------ */
 (function () {
   const mascot = document.getElementById('mascot');
+  const bob = document.getElementById('mascot-bob');
   const popup = document.getElementById('mascot-popup');
-  if (!mascot || !popup) return;
+  if (!mascot || !bob) return;
 
-  let hideTimer = null;
+  const IDLE_MS = 2800;
+  let x = window.innerWidth - 110;
+  let y = window.innerHeight - 110;
+  let tx = x, ty = y;
+  let pointerX = x, pointerY = y;
+  let lastMove = performance.now();
+  let sleeping = false;
+  let jumpTimer = null;
+  let popupTimer = null;
+
+  function place() { mascot.style.transform = `translate3d(${x}px, ${y}px, 0)`; }
+  place();
+
   function showPopup(ms) {
+    if (!popup) return;
     popup.classList.add('is-shown');
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => popup.classList.remove('is-shown'), ms || 2600);
+    clearTimeout(popupTimer);
+    popupTimer = setTimeout(() => popup.classList.remove('is-shown'), ms || 2400);
   }
 
-  // Show once right after the site finishes loading (preloader gone)
+  function jump() {
+    if (prefersReduced) return;
+    mascot.classList.remove('is-jumping');
+    void mascot.offsetWidth;
+    mascot.classList.add('is-jumping');
+    clearTimeout(jumpTimer);
+    jumpTimer = setTimeout(() => mascot.classList.remove('is-jumping'), 500);
+  }
+
+  function wake(e) {
+    const hasPoint = e && Number.isFinite(e.clientX) && Number.isFinite(e.clientY) && (e.clientX || e.clientY);
+    if (hasPoint) { pointerX = e.clientX; pointerY = e.clientY; }
+    const wasSleeping = sleeping;
+    if (sleeping) {
+      sleeping = false;
+      mascot.classList.remove('is-sleeping');
+    }
+    lastMove = performance.now();
+    if (hasPoint) {
+      tx = Math.max(4, Math.min(window.innerWidth - 68, pointerX + 36));
+      ty = Math.max(4, Math.min(window.innerHeight - 68, pointerY + 26));
+    }
+    if (wasSleeping) jump();
+  }
+
+  // Show "Vèërika 🎀" once when the site has fully loaded (preloader gone)
   function greetOnLoad() {
     if (document.getElementById('preloader')) {
       setTimeout(greetOnLoad, 120);
@@ -77,14 +116,54 @@ const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
   }
   greetOnLoad();
 
-  mascot.addEventListener('click', () => {
-    if (!prefersReduced) {
-      mascot.classList.remove('is-pop');
-      void mascot.offsetWidth;
-      mascot.classList.add('is-pop');
-    }
+  // Mouse follows continuously; on touch, taps move it
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    if (document.getElementById('preloader')) return;
+    wake(e);
+  }, { passive: true });
+
+  ['pointerdown', 'touchstart'].forEach((evt) => {
+    window.addEventListener(evt, (e) => {
+      if (document.getElementById('preloader')) return;
+      if (e.target.closest('#mascot-bob')) return;
+      wake(e);
+    }, { passive: true });
+  });
+
+  ['scroll', 'keydown'].forEach((evt) => {
+    window.addEventListener(evt, () => {
+      if (document.getElementById('preloader')) return;
+      wake(null);
+    }, { passive: true });
+  });
+
+  bob.addEventListener('click', (e) => {
+    e.stopPropagation();
+    wake(e);
+    jump();
     showPopup(2400);
   });
+
+  // Idle loop: sleep when still, smoothly follow cursor when awake
+  function loop(now) {
+    if (document.getElementById('preloader')) { requestAnimationFrame(loop); return; }
+    if (!sleeping && now - lastMove > IDLE_MS) {
+      sleeping = true;
+      mascot.classList.add('is-sleeping');
+    }
+    if (!sleeping) {
+      x += (tx - x) * 0.11;
+      y += (ty - y) * 0.11;
+      place();
+      const pupils = mascot.querySelectorAll('.mascot-pupil');
+      const dx = Math.max(-2.2, Math.min(2.2, (pointerX - (x + 30)) * 0.03));
+      const dy = Math.max(-2, Math.min(2, (pointerY - (y + 30)) * 0.03));
+      pupils.forEach((p) => { p.style.transform = `translate(${dx}px, ${dy}px)`; });
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
 })();
 
 /* ------------------------------
